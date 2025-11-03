@@ -1,0 +1,38 @@
+replicaCount: 1
+
+openmetadata:
+  config:
+    database:
+      host: mysql
+      port: 3306
+      databaseName: openmetadata_db
+      auth:
+        username: openmetadata_user
+        password:
+          secretRef: mysql-secrets
+          secretKey: mysql-password
+    
+    pipelineServiceClientConfig:
+      auth:
+        enabled: true
+        username: admin
+        password:
+          secretRef: airflow-secrets
+          secretKey: airflow-password
+    
+    authentication:
+      enabled: true
+      provider: basic
+
+service:
+  type: ClusterIP
+  port: 8585
+  adminPort: 8586
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "512Mi"
+  limits:
+    cpu: "800m"
+    memory: "1500Mi"

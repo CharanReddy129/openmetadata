@@ -1,0 +1,61 @@
+mysql:
+  enabled: true
+  auth:
+     existingSecret: mysql-secrets
+  primary:
+    persistence:
+      size: 1Gi
+    service:
+      nodePort: 3306
+
+opensearch:
+  enabled: true
+  persistence:
+    size: 1Gi
+  opensearchJavaOpts: "-Xmx256m -Xms256m" 
+  config:
+    opensearch.yml: |
+      plugins.security.disabled: true
+      discovery.type: single-node
+      indices.query.bool.max_clause_count: 4096
+  singleNode: true
+  resources:
+    requests:
+      cpu: "400m"
+      memory: "256M"
+    limits:
+      cpu: "800m"
+      memory: "1Gi"
+
+airflow:
+  enabled: true
+  externalDatabase:
+    type: mysql
+    host: mysql
+    port: 3306
+    database: airflow_db
+    user: airflow_user
+    passwordSecret: airflow-mysql-secrets
+    passwordSecretKey: airflow-mysql-password
+  dags:
+    persistence:
+      enabled: false
+  logs:
+    persistence:
+      enabled: false
+  postgresql:
+    enabled: false
+  workers:
+    enabled: false
+  redis:
+    enabled: false
+  flower:
+    enabled: false
+  users:
+    - username: admin
+      passwordSecret: airflow-secrets
+      passwordSecretKey: airflow-password
+      role: Admin
+      email: admin@example.com
+      firstName: Admin
+      lastName: User
